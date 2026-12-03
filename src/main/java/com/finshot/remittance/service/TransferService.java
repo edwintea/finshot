@@ -42,7 +42,7 @@ public class TransferService {
     private final TransferRepository transferRepository;
     private final IdempotencyRecordRepository idempotencyRepository;
     private final CallbackEventRepository callbackEventRepository;
-    private final PartnerClient partnerClient;
+    private final PartnerClientService partnerClientService;
     private final MoneyCalculator moneyCalculator = new MoneyCalculator();
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -51,13 +51,13 @@ public class TransferService {
             TransferRepository transferRepository,
             IdempotencyRecordRepository idempotencyRepository,
             CallbackEventRepository callbackEventRepository,
-            PartnerClient partnerClient
+            PartnerClientService partnerClientService
     ) {
         this.customerRepository = customerRepository;
         this.transferRepository = transferRepository;
         this.idempotencyRepository = idempotencyRepository;
         this.callbackEventRepository = callbackEventRepository;
-        this.partnerClient = partnerClient;
+        this.partnerClientService = partnerClientService;
     }
 
     @Transactional
@@ -157,7 +157,7 @@ public class TransferService {
             entity.setStatus("SENDING");
             transferRepository.saveAndFlush(entity);
 
-            boolean accepted = partnerClient.submitWithRetry(partnerRef);
+            boolean accepted = partnerClientService.submitWithRetry(partnerRef);
             if (!accepted) {
                 entity.setStatus("FAILED");
                 entity.setFailureReason("Partner rejected or failed after 3 attempts");

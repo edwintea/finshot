@@ -10,7 +10,7 @@ Clients pass an `Idempotency-Key` header on `POST /api/transfers`. The service c
 
 ## Q3. Money Representation, Storage, and Rounding
 
-In Java, KRW amounts (`sendAmount`, `fee`, `totalDebit`) are represented as `long` whole integers, while intermediate calculations and `receiveAmount` use `java.math.BigDecimal` to avoid floating-point errors. In the database (`schema.sql`), KRW fields are stored as `BIGINT` and `receive_amount` as `DECIMAL(18, 2)`. In the JSON API, all monetary fields are serialized as strings (`receiveAmount` formatted with `setScale(2).toPlainString()` so trailing zeros like `20600.00` are preserved). Rounding occurs inside `MoneyCalculator` immediately after multiplying by `0.01` (`setScale(0, RoundingMode.HALF_UP)`) and `0.0412` (`setScale(2, RoundingMode.HALF_UP)`), ensuring exact values are persisted and returned consistently.
+In Java, KRW amounts (`sendAmount`, `fee`, `totalDebit`) are represented as `long` whole integers, while intermediate calculations and `receiveAmount` use `java.math.BigDecimal` to avoid floating-point errors. In the database (`src/main/resources/schema.sql`), KRW fields are stored as `BIGINT` and `receive_amount` as `DECIMAL(18, 2)`. In the JSON API, all monetary fields are serialized as strings (`receiveAmount` formatted with `setScale(2).toPlainString()` so trailing zeros like `20600.00` are preserved). Rounding occurs inside `MoneyCalculator` immediately after multiplying by `0.01` (`setScale(0, RoundingMode.HALF_UP)`) and `0.0412` (`setScale(2, RoundingMode.HALF_UP)`), ensuring exact values are persisted and returned consistently.
 
 ## Q4. Concurrency Control for Daily Limit
 

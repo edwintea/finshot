@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class PartnerClientService {
-    private static final Logger log = LoggerFactory.getLogger(PartnerClient.class);
+    private static final Logger log = LoggerFactory.getLogger(PartnerClientService.class);
 
     public boolean submitWithRetry(String partnerRef) {
         long[] backoffsMs = {100L, 200L, 0L};

@@ -1,0 +1,466 @@
+{
+  "info": {
+    "name": "Finshot Remittance API - S1 to S9 (finshot)",
+    "description": "Koleksi Postman untuk menguji seluruh skenario S1 sampai S9 pada Finshot Remittance Transfer API di http://localhost:8080 (workspace: finshot).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "s1TransferId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "s4TransferId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "S1 - Create Transfer (C001, 500000 KRW)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "    const res = pm.response.json();",
+              "    if (res.transferId) {",
+              "        pm.collectionVariables.set('s1TransferId', res.transferId);",
+              "    }",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "idem-s1-001"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"C001\",\n  \"sendCurrency\": \"KRW\",\n  \"sendAmount\": \"500000\",\n  \"receiveCurrency\": \"PHP\",\n  \"recipientName\": \"Juan Dela Cruz\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/transfers",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transfers"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S1 (Verify GET) - Get Transfer S1",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/transfers/{{s1TransferId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transfers",
+            "{{s1TransferId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S2 - Retry S1 Same Key & Same Payload (Expect 201 Original)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "idem-s1-001"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"C001\",\n  \"sendCurrency\": \"KRW\",\n  \"sendAmount\": \"500000\",\n  \"receiveCurrency\": \"PHP\",\n  \"recipientName\": \"Juan Dela Cruz\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/transfers",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transfers"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S3 - Reuse S1 Key with Different Payload (Expect 409 Conflict)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "idem-s1-001"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"C001\",\n  \"sendCurrency\": \"KRW\",\n  \"sendAmount\": \"600000\",\n  \"receiveCurrency\": \"PHP\",\n  \"recipientName\": \"Juan Dela Cruz\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/transfers",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transfers"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S4a - Create Transfer for Cancel (C001, 100000 KRW)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "    const res = pm.response.json();",
+              "    if (res.transferId) {",
+              "        pm.collectionVariables.set('s4TransferId', res.transferId);",
+              "    }",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "idem-s4-001"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"C001\",\n  \"sendCurrency\": \"KRW\",\n  \"sendAmount\": \"100000\",\n  \"receiveCurrency\": \"PHP\",\n  \"recipientName\": \"Maria Santos\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/transfers",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transfers"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S4b - Cancel Transfer S4 (Expect 200 CANCELLED)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/transfers/{{s4TransferId}}/cancel",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transfers",
+            "{{s4TransferId}}",
+            "cancel"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S5 - Cancel Already Cancelled Transfer S4 (Expect 409 Conflict)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/transfers/{{s4TransferId}}/cancel",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transfers",
+            "{{s4TransferId}}",
+            "cancel"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S6 - Create Below Minimum Amount 5000 KRW (Expect 400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "idem-s6-001"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"C001\",\n  \"sendCurrency\": \"KRW\",\n  \"sendAmount\": \"5000\",\n  \"receiveCurrency\": \"PHP\",\n  \"recipientName\": \"Juan Dela Cruz\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/transfers",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transfers"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S7a - C002 First Transfer 1,500,000 KRW (Expect 201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "idem-s7-001"
+          },
+          {
+            "key": "X-Dispatch-Partner",
+            "value": "true"
+          },
+          {
+            "key": "X-Partner-Ref",
+            "value": "PR-S7-005"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"C002\",\n  \"sendCurrency\": \"KRW\",\n  \"sendAmount\": \"1500000\",\n  \"receiveCurrency\": \"PHP\",\n  \"recipientName\": \"Pedro Reyes\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/transfers",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transfers"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S7b - C002 Second Transfer 1,500,000 KRW Reaches 3M Limit (Expect 201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "idem-s7-002"
+          },
+          {
+            "key": "X-Dispatch-Partner",
+            "value": "true"
+          },
+          {
+            "key": "X-Partner-Ref",
+            "value": "PR-S7-006"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"C002\",\n  \"sendCurrency\": \"KRW\",\n  \"sendAmount\": \"1500000\",\n  \"receiveCurrency\": \"PHP\",\n  \"recipientName\": \"Pedro Reyes\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/transfers",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transfers"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S7c - C002 Third Transfer 100,000 KRW Exceeds 3M Limit (Expect 422)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "idem-s7-003"
+          },
+          {
+            "key": "X-Dispatch-Partner",
+            "value": "true"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"C002\",\n  \"sendCurrency\": \"KRW\",\n  \"sendAmount\": \"100000\",\n  \"receiveCurrency\": \"PHP\",\n  \"recipientName\": \"Pedro Reyes\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/transfers",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transfers"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S8a - Partner Callback First Event evt_0001 (Expect 200 COMPLETED)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"partnerRef\": \"PR-S7-005\",\n  \"eventId\": \"evt_0001\",\n  \"status\": \"COMPLETED\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/callbacks/partner",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "callbacks",
+            "partner"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S8b - Partner Callback Duplicate Event evt_0001 (Expect 200 Idempotent)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"partnerRef\": \"PR-S7-005\",\n  \"eventId\": \"evt_0001\",\n  \"status\": \"COMPLETED\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/callbacks/partner",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "callbacks",
+            "partner"
+          ]
+        }
+      }
+    },
+    {
+      "name": "S9 - Partner Failure After 3 Retries PR-FAIL-001 (Expect FAILED)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "idem-s9-001"
+          },
+          {
+            "key": "X-Dispatch-Partner",
+            "value": "true"
+          },
+          {
+            "key": "X-Partner-Ref",
+            "value": "PR-FAIL-001"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"C003\",\n  \"sendCurrency\": \"KRW\",\n  \"sendAmount\": \"200000\",\n  \"receiveCurrency\": \"PHP\",\n  \"recipientName\": \"Ana Cruz\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/transfers",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "transfers"
+          ]
+        }
+      }
+    }
+  ]
+}
